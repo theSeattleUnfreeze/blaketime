@@ -12,7 +12,7 @@ The approved product is an original circular Knots chain dashboard for web and s
 | Knots compatibility baseline | v29.4.1.knots20260508, commit 8c85b1585dac23f964e2dd32045624de7f02aa58; verify runtime capabilities, not just version text. |
 | Main/testnet4 activation | 961640 / 150308, with 600-second target and 210000-block halvings; regtest is configurable, halving interval 150. |
 | No fiat, pool attribution, global node count, or supply claim | A private node alone does not authoritatively supply the reference's external metrics. |
-| Recent-block ring | Up to 144 blocks, not a claim about a complete 24-hour period. |
+| Recent-block ring | Up to 145 headers (144 block intervals), not a claim about a complete 24-hour period. |
 | Rust core + Axum + Tauri | One collector/metrics implementation without bundling a Node sidecar. |
 | Config-file-first desktop | Native file selection; secret files are read only by the backend. |
 | One release version | Shared UI build, native app builds, and web images must identify the same source commit. User installations upgrade independently. |
