@@ -37,6 +37,15 @@ async fn host_origin_and_rpc_boundaries() {
         403
     );
     assert_eq!(
+        http.get(format!("{url}/api/dashboard"))
+            .header("sec-fetch-site", "cross-site")
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        403
+    );
+    assert_eq!(
         http.post(format!("{url}/api/node/check"))
             .send()
             .await

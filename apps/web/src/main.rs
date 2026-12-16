@@ -17,8 +17,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         server.bind = bind.parse()?;
     }
     if let Ok(hosts) = std::env::var("BLAKETIME_ALLOWED_HOSTS") {
-        server.allowed_hosts = hosts.split(',').map(str::to_owned).collect();
+        server.apply_allowed_hosts_env(&hosts);
     }
+    server.validate()?;
     let service = Arc::new(NodeService::start(config)?);
     let assets = std::env::var_os("BLAKETIME_ASSETS")
         .map(PathBuf::from)
