@@ -11,3 +11,16 @@
 - Code contains no new explanatory comments unless requested. UI English lives in the shared message catalog; preserve approved wording.
 - Production never includes test WebDriver hooks, remote Tauri capabilities, arbitrary file/RPC commands, or unsigned update bypasses.
 - Signing credentials, bundle identity, GitHub publication, and real-node verification are independent release gates. Do not publish unsigned development artifacts as trusted releases.
+
+## Agentic review focus
+
+- Boundaries: shared Rust logic lives in packages/core and shared React UI in packages/ui. Web HTTP and Tauri IPC stay thin adapters with no duplicated node or metrics logic.
+- Read-only product: flag any wallet operation, public RPC fallback, analytics, PoW implementation, or write to a user's node.
+- Secrets: no credential values, config contents, RPC bodies, or secret paths in logs, errors, DTOs, UI, fixtures, or commits. Secrets stay in the native or server backend.
+- Production surface: no test WebDriver hooks, remote Tauri capabilities, arbitrary file or RPC commands, or unsigned update bypasses. Production is never an E2E build.
+- Supply chain: lockfiles pinned, dependencies at least seven days old, `npm audit` and `cargo audit` clean, workflow actions pinned to commit SHAs.
+- Release integrity: the shared UI artifact stays stamped with version, commit, and digest. Release builds consume it with `BLAKETIME_PREBUILT_UI=1` and never rebuild a different UI.
+- Tests: Node-only tooling tests run in Vitest's Node project and React tests in jsdom. E2E uses a temporary loopback fake node. New runtime behavior has tests for every branch it adds.
+- Evidence honesty: ENGINEERING.md records assumptions, deviations, evidence, and blocked gates. Flag any claimed result that was not actually run.
+- Style: no new explanatory comments, UI English only in the shared message catalog with approved wording preserved, no personal identities or paths in public artifacts.
+- Git: stacked PRs target their immediate parent, merges not rebases, no force pushes.
