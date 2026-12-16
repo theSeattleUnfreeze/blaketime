@@ -4,7 +4,7 @@ Run from the repository root before every commit and push. Every step must pass 
 
 ## Rules
 
-- A step is skipped only when the script, crate, or tool it names does not exist on the branch (for example `desktop:build` before `apps/desktop` lands). State each skipped step in the PR.
+- A step is skipped only when the script, crate, tool, or inputs it needs do not exist on the branch yet (for example `desktop:build` before `apps/desktop` lands, or `lint`, `test`, `build:ui`, and `test:e2e` while the UI and test files are still scaffolding). State each skipped step in the PR. A skipped step is not a pass.
 - Never read live environment, credential, or local config files. Never log config or RPC bodies.
 - E2E and native harnesses use a temporary loopback fake node. They never contact a real node or a public RPC.
 - Code contains no new explanatory comments. UI English lives in the shared message catalog.
