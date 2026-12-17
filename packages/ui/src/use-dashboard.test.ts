@@ -1,6 +1,12 @@
-import { expect, it } from "vitest";
-import type { Snapshot } from "@blaketime/contracts";
-import { applyFreshness, receivedStaleAfterMs } from "./use-dashboard";
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import type { AppInfo, Snapshot } from "@blaketime/contracts";
+import { applyFreshness, receivedStaleAfterMs, useDashboard } from "./use-dashboard";
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const snapshot = {
   state: "connected",
@@ -29,3 +35,33 @@ it("marks a snapshot stale only after the browser stops receiving it", () => {
   ).toBe("disconnected");
   expect(applyFreshness(null, now, now)).toBeNull();
 });
+
+it("drops a stale transport error once app info loads", async () => {
+  let fail = true;
+  const client = {
+    getInfo: async () => {
+      if (fail) throw new Error("offline");
+      return {
+        apiVersion: 2,
+        version: "0.0.0",
+        commit: "deadbeef",
+        desktop: false,
+        updatesEnabled: false,
+      } satisfies AppInfo;
+    },
+    getSnapshot: async () => {
+      throw new Error("unused");
+    },
+    check: async () => undefined,
+  };
+  const { result } = renderHook(() => useDashboard(client));
+  await waitFor(() => expect(result.current.error).toBeTruthy(), {
+    timeout: 3_000,
+  });
+  fail = false;
+  await waitFor(() => expect(result.current.info?.apiVersion).toBe(2), {
+    timeout: 12_000,
+  });
+  expect(result.current.error).toBeNull();
+  expect(result.current.snapshot).toBeNull();
+}, 15_000);

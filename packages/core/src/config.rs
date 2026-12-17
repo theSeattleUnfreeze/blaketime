@@ -39,6 +39,28 @@ impl Default for ServerConfig {
         }
     }
 }
+impl ServerConfig {
+    pub fn validate(&self) -> Result<(), ErrorCode> {
+        if self.allowed_hosts.is_empty()
+            || self
+                .allowed_hosts
+                .iter()
+                .any(|h| h.is_empty() || h.contains(['/', '\\', '@', '*', '\n', '\r', ' ']))
+        {
+            return Err(ErrorCode::InvalidConfig);
+        }
+        Ok(())
+    }
+
+    pub fn apply_allowed_hosts_env(&mut self, value: &str) {
+        self.allowed_hosts = value
+            .split(',')
+            .map(str::trim)
+            .filter(|h| !h.is_empty())
+            .map(str::to_owned)
+            .collect();
+    }
+}
 
 #[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -97,12 +119,7 @@ impl Config {
             || self.node.label.len() > 80
             || (self.node.network == "regtest" && self.node.activation_height.is_none())
             || (self.node.network != "regtest" && self.node.activation_height.is_some())
-            || self.server.allowed_hosts.is_empty()
-            || self
-                .server
-                .allowed_hosts
-                .iter()
-                .any(|h| h.is_empty() || h.contains(['/', '\\', '@', '*', '\n', '\r', ' ']))
+            || self.server.validate().is_err()
         {
             return Err(bad);
         }
@@ -178,6 +195,35 @@ mod tests {
         c.node.network = "regtest".into();
         assert!(c.validate().is_err());
     }
+    #[test]
+    fn rejects_invalid_allowed_hosts() {
+        assert!(
+            ServerConfig {
+                allowed_hosts: vec!["".into()],
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+        assert!(
+            ServerConfig {
+                allowed_hosts: vec!["*".into()],
+                ..Default::default()
+            }
+            .validate()
+            .is_err()
+        );
+        let mut server = ServerConfig::default();
+        server.apply_allowed_hosts_env("");
+        assert!(server.validate().is_err());
+        server.apply_allowed_hosts_env("localhost:3000, 127.0.0.1:3000");
+        assert!(server.validate().is_ok());
+        assert_eq!(
+            server.allowed_hosts,
+            vec!["localhost:3000", "127.0.0.1:3000"]
+        );
+    }
+
     #[test]
     fn resolves_secret_paths_relative_to_config() {
         let dir = tempfile::tempdir().unwrap();

@@ -12,7 +12,7 @@ The approved product is an original circular Knots chain dashboard for web and s
 | Knots compatibility baseline | v29.4.1.knots20260508, commit 8c85b1585dac23f964e2dd32045624de7f02aa58; verify runtime capabilities, not just version text. |
 | Main/testnet4 activation | 961640 / 150308, with 600-second target and 210000-block halvings; regtest is configurable, halving interval 150. |
 | No fiat, pool attribution, global node count, or supply claim | A private node alone does not authoritatively supply the reference's external metrics. |
-| Recent-block ring | Up to 144 blocks, not a claim about a complete 24-hour period. |
+| Recent-block ring | Up to 145 headers (144 block intervals), not a claim about a complete 24-hour period. |
 | Rust core + Axum + Tauri | One collector/metrics implementation without bundling a Node sidecar. |
 | Config-file-first desktop | Native file selection; secret files are read only by the backend. |
 | One release version | Shared UI build, native app builds, and web images must identify the same source commit. User installations upgrade independently. |
@@ -41,6 +41,8 @@ The approved product is an original circular Knots chain dashboard for web and s
 - The macOS application and arm64 DMG were built locally. Finder's cosmetic DMG AppleScript failed in this environment; the build helper uses Tauri's documented `CI=true` headless packaging behavior to skip only Finder layout, not signing/security checks. Public signing/notarization remains unconfigured.
 - `cargo audit` returned no blocking advisories and seven unsuppressed warnings: proc-macro-error and UNIC crates are unmaintained; glib has an unsoundness warning. Target-filtered Cargo trees show glib absent from macOS/Windows desktop and the Linux web server. Track upstream maintenance; no audit-ignore policy was added.
 - Configuration files are trusted operator inputs: they authorize the endpoint and credential-file references they contain. Do not import third-party configurations without reviewing them; use dedicated read-only RPC credentials where supported.
+- Advisories published after that run (vite, vitest, eslint, typescript-eslint and the transitive zod, ws, semver, source-map-js, brace-expansion, cross-spawn, minimatch) failed the CI `npm audit` step. Direct dependencies were bumped to patched releases (vite 8.4.2, vitest 4.1.12, eslint 10.16.0, typescript-eslint 8.75.0) and the lockfile was refreshed with `--before=2026-12-09`. Every changed package was checked to be at least seven days old on 2026-12-16. `npm audit` then reported zero vulnerabilities.
+- `cargo audit` reported 17 vulnerabilities in quinn-proto, quinn-udp, rustls, rustls-webpki, serde_json, url, and webpki-root-certs. Cargo.lock now pins the patched releases quinn-proto 0.11.19, quinn-udp 0.5.16, rustls 0.23.46, rustls-webpki 0.103.17, serde_json 1.0.157, url 2.5.9, and webpki-root-certs 1.0.10, each published at least seven days before 2026-12-16 per the crates.io index. `cargo audit` reports no vulnerabilities. Six allowed warnings remain (unsound rustix and tokio; yanked pin-project-lite, serde, serde_core, serde_derive) and are tracked for a follow-up.
 - Still unverified: Windows and Intel Mac execution/installation, real signed N-to-N+1 installation, production signing, and live Knots RPC. The local native E2E does not automate the OS file-picker selection itself; config loading and persistence have separate Rust tests.
 - A planned gate is not a passing result.
 

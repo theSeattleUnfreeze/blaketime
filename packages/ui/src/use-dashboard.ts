@@ -57,6 +57,7 @@ export function useDashboard(client: DashboardClient) {
         if (nextInfo.apiVersion !== 1) {
           setSnapshot(null);
           setReceivedAt(Date.now());
+          setError(null);
           return;
         }
         const next = await withDeadline(
