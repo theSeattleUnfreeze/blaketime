@@ -14,9 +14,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 export const httpClient: DashboardClient = {
   getInfo: (signal) => request("/api/app", { signal }),
   getSnapshot: (signal) => request("/api/dashboard", { signal }),
-  check: () =>
+  check: (signal) =>
     request("/api/node/check", {
       method: "POST",
       headers: { "x-blaketime-check": "1" },
+      signal,
     }),
 };

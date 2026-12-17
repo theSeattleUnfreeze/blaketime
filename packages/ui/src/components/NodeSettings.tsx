@@ -1,9 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AppInfo, Snapshot } from "@blaketime/contracts";
 import type { DashboardClient } from "../transport/client";
 import type { Preferences } from "../format";
+import { withDeadline } from "../deadline";
 import { errorText, t } from "../messages";
 import { Dialog } from "./Dialog";
+
+const settingsDeadlineMs = 12_000;
 export function NodeSettings({
   info,
   snapshot,
@@ -25,18 +28,35 @@ export function NodeSettings({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  async function action(operation: () => Promise<void>) {
+  const active = useRef(true);
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+  async function action(operation: (signal: AbortSignal) => Promise<void>) {
+    if (!active.current) return;
     setBusy(true);
     setError(null);
+    const controller = new AbortController();
     try {
-      await operation();
+      await withDeadline(operation, controller.signal, settingsDeadlineMs);
+      if (!active.current) return;
       refresh();
     } catch (cause) {
+      if (!active.current) return;
       setError(cause);
     } finally {
-      setBusy(false);
+      if (active.current) setBusy(false);
     }
   }
+  const networkLabel =
+    snapshot?.network === "main" ||
+    snapshot?.network === "testnet4" ||
+    snapshot?.network === "regtest"
+      ? t(`chain.${snapshot.network}`)
+      : (snapshot?.network ?? "—");
   return (
     <Dialog title={t("settings.title")} close={close}>
       <section className="settings-section">
@@ -45,20 +65,25 @@ export function NodeSettings({
           <dt>{t("settings.nodeLabel")}</dt>
           <dd>{snapshot?.label || t("settings.defaultNode")}</dd>
           <dt>{t("settings.network")}</dt>
-          <dd>{snapshot?.network ?? "—"}</dd>
+          <dd>{networkLabel}</dd>
         </dl>
         <p>
           {t(info?.desktop ? "settings.desktopManaged" : "settings.managed")}
         </p>
         <div className="actions">
-          <button disabled={busy} onClick={() => void action(client.check)}>
+          <button
+            disabled={busy}
+            onClick={() => void action((signal) => client.check(signal))}
+          >
             {t(busy ? "status.checking" : "settings.check")}
           </button>
           {client.chooseConfig && (
             <button
               className="primary"
               disabled={busy}
-              onClick={() => void action(client.chooseConfig!)}
+              onClick={() =>
+                void action((signal) => client.chooseConfig!(signal))
+              }
             >
               {t("settings.chooseConfig")}
             </button>
