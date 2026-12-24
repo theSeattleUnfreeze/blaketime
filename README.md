@@ -109,6 +109,8 @@ node scripts/verify-production.mjs
 
 Use `npm run desktop:dev` for native development. Browser tests use a local simulated RPC server and the actual Rust HTTP host. Native tests use the actual Tauri app and an E2E-only embedded WebDriver, driven by Node's test runner. Production binaries exclude that driver. Playwright is pinned for this project's macOS 14 WebKit compatibility; see the engineering log before upgrading it.
 
+On Linux, full-workspace `cargo clippy` / `cargo test` and the desktop gates need GTK/WebKit development packages (for example Debian/Ubuntu: `libgtk-3-dev`, `libwebkit2gtk-4.1-dev`, `libayatana-appindicator3-dev`, `librsvg2-dev`, and `pkg-config`). Without them, the build fails at `gdk-3.0` via `pkg-config`.
+
 Automated fixtures are not proof of mainnet compatibility. Live-node validation requires an operator-provided Knots testnet4 or isolated regtest node. Never use production wallets or private credentials in test fixtures.
 
 ## Releasing
