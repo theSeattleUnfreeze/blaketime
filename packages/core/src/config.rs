@@ -176,6 +176,13 @@ mod tests {
         ] {
             assert!(config(url).validate().is_ok());
         }
+        let mut remote_http = config("http://192.168.0.5:8332");
+        assert!(remote_http.validate().is_err());
+        remote_http.node.allow_insecure_rpc = true;
+        assert!(remote_http.validate().is_ok());
+        let mut remote_https = config("https://192.168.0.5:8332");
+        remote_https.node.allow_insecure_tls = true;
+        assert!(remote_https.validate().is_ok());
         let mut c = config("https://node.example.com");
         c.node.network = "regtest".into();
         assert!(c.validate().is_err());

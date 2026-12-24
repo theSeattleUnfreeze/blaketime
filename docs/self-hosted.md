@@ -15,13 +15,13 @@ Blaketime calls only read-only RPC methods: `getblockchaininfo`, `getblockhash`,
 
 ## Getting the product sources
 
-`main` carries the MIT baseline and engineering rules. The runnable dashboard and native app are on the review stack; check out the current stack tip (today `feat/coordinated-releases`) or a branch based on it:
+`main` carries the MIT baseline and engineering rules. The runnable dashboard and native app live on the feature stack until that stack merges; choose the branch you intend to deploy (for example `feat/coordinated-releases` or a topic branch based on it) rather than assuming `main` is runnable.
 
 ```sh
 git clone https://github.com/theSeattleUnfreeze/blaketime.git
 cd blaketime
 git fetch origin
-git checkout feat/coordinated-releases
+git checkout <branch-you-intend-to-run>
 ```
 
 Install Node per `.node-version` and the pinned Rust toolchain from `rust-toolchain.toml`.
@@ -37,6 +37,9 @@ Copy [blaketime.example.json](../blaketime.example.json) to a private path (for 
 | `node.auth` | Cookie or password-file reference. Relative paths resolve from the config file directory. |
 | `node.allowInsecureRpc` | Opt-in for **non-loopback HTTP** on a network you trust. Does not disable TLS verification. |
 | `node.allowInsecureTls` | Opt-in to skip TLS certificate verification for **HTTPS** (for example some LAN `.local` nodes where the OS verifier fails). Use only on networks you control. |
+| `node.activationHeight` | Required only for `regtest`: the Blake2b activation height that matches the node profile. Omit on `main` and `testnet4`. |
+| `server.bind` | Loopback address and port for the web server (default `127.0.0.1:3000`). Container images listen on `0.0.0.0:3000`; see Docker below. |
+| `server.allowedHosts` | Host headers allowed through the HTTP boundary (for example `127.0.0.1:3000`, `localhost:3000`). Set explicitly when using a reverse proxy. |
 
 Restart Blaketime after editing the file outside the desktop settings UI.
 
@@ -59,9 +62,17 @@ npm run build:web
 BLAKETIME_CONFIG=./blaketime.local.json npm start
 ```
 
-Open http://127.0.0.1:3000 (default bind). Without `BLAKETIME_CONFIG`, the server stays unconfigured and does not contact any node.
+Open http://127.0.0.1:3000 (default bind). `http://localhost:3000` works when that host is listed under `server.allowedHosts` (the default). Without `BLAKETIME_CONFIG`, the server stays unconfigured and does not contact any node.
 
-Container workflow: set host paths in `compose.yaml`, then `docker compose up --build`. `/healthz` is process liveness only — not proof the node is reachable or synced.
+Optional environment overrides (applied after the JSON file loads):
+
+| Variable | Purpose |
+| --- | --- |
+| `BLAKETIME_BIND` | Override `server.bind` (for example `0.0.0.0:3000` in the container image). |
+| `BLAKETIME_ALLOWED_HOSTS` | Comma-separated override for `server.allowedHosts`. |
+| `BLAKETIME_ASSETS` | Path to the built UI directory (default `dist/ui`; `/app/ui` in the container). |
+
+Container workflow: set host paths in `compose.yaml`, then `docker compose up --build`. The example Compose file publishes port `3000` on the host loopback only; configure `BLAKETIME_CONFIG_PATH` and `BLAKETIME_SECRETS_DIR` when your config or credentials are not at the default `./blaketime.local.json` and `./secrets` paths. Set `BLAKETIME_UID` / `BLAKETIME_GID` when the container user must match credential ownership. `/healthz` is process liveness only — not proof the node is reachable or synced.
 
 ## Desktop (self-hosted node, no web server)
 

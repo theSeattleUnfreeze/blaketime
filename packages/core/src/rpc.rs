@@ -144,3 +144,25 @@ impl RpcClient {
             .ok_or(ErrorCode::InvalidResponse)
     }
 }
+
+#[cfg(test)]
+mod net_tests {
+    use super::prefer_ipv4;
+    use std::net::{IpAddr, SocketAddr};
+    #[test]
+    fn prefers_ipv4_for_localhost() {
+        let Some(addr) = prefer_ipv4("localhost", 48332) else {
+            return;
+        };
+        assert!(addr.is_ipv4());
+        assert_eq!(addr.port(), 48332);
+    }
+    #[test]
+    fn returns_the_requested_port_for_numeric_hosts() {
+        let addr = prefer_ipv4("127.0.0.1", 18443).unwrap();
+        assert_eq!(
+            addr,
+            SocketAddr::new(IpAddr::from([127, 0, 0, 1]), 18443)
+        );
+    }
+}

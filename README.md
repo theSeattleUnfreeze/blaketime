@@ -52,7 +52,9 @@ npm run build:web
 BLAKETIME_CONFIG=./blaketime.local.json npm start
 ```
 
-Open http://localhost:3000. The compiled `target/release/blaketime-web` binary can also be run directly without Node.js. If no configuration is supplied, the app displays its unconfigured state and does not contact a node.
+Open http://localhost:3000 or http://127.0.0.1:3000 (default bind is loopback). The compiled `target/release/blaketime-web` binary can also be run directly without Node.js. If no configuration is supplied, the app displays its unconfigured state and does not contact a node.
+
+Operator-focused connection and container notes live in [docs/self-hosted.md](docs/self-hosted.md). Optional runtime overrides: `BLAKETIME_BIND`, `BLAKETIME_ALLOWED_HOSTS`, and `BLAKETIME_ASSETS` (see that guide).
 
 ## Docker
 
