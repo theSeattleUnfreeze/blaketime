@@ -37,7 +37,7 @@ Password-file authentication:
 
 Relative credential paths resolve from the configuration file's directory. Never place credentials in the RPC URL. `main`, `testnet4`, and `regtest` are supported network profiles; regtest also requires an explicit `activationHeight` matching the node. Mainnet/testnet4 metadata is checked against the supported Knots baseline, not inferred from a node's name.
 
-Configuration files are trusted inputs: review endpoint and credential-file references before selecting one. Do not import untrusted third-party configurations. Remote RPC should use TLS or a trusted private tunnel; `allowInsecureRpc` is an explicit opt-in for a trusted private HTTP connection, not a TLS-verification bypass.
+Configuration files are trusted inputs: review endpoint and credential-file references before selecting one. Do not import untrusted third-party configurations. Remote RPC should use TLS or a trusted private tunnel; `allowInsecureRpc` is an explicit opt-in for a trusted private HTTP connection. `allowInsecureTls` is a separate opt-in that skips HTTPS certificate verification for controlled LAN setups. See [docs/self-hosted.md](docs/self-hosted.md) for operator setup (Docker, desktop, Knots RPC, and connection behavior).
 
 Use dedicated read-only RPC permissions where the node supports them. The app calls only `getblockchaininfo`, `getblockhash`, `getdeploymentinfo`, `getblockheader`, `getblock`, `getblockstats`, `getnetworkinfo`, `getmempoolinfo`, `estimatesmartfee`, and `getnetworkhashps`.
 
