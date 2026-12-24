@@ -181,6 +181,23 @@ mod tests {
         assert!(c.validate().is_err());
     }
     #[test]
+    fn loads_allow_insecure_tls_flag() {
+        let config: Config = serde_json::from_value(serde_json::json!({
+            "schemaVersion": 1,
+            "node": {
+                "url": "https://node.example.com/",
+                "network": "main",
+                "label": "test",
+                "auth": {"type": "cookie", "file": "cookie"},
+                "allowInsecureTls": true
+            }
+        }))
+        .unwrap();
+        assert!(config.node.allow_insecure_tls);
+        assert!(config.validate().is_ok());
+    }
+
+    #[test]
     fn resolves_secret_paths_relative_to_config() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("config.json");

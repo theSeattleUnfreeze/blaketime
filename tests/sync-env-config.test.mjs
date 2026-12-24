@@ -72,6 +72,26 @@ it("rejects missing RPC fields without echoing values", async () => {
   }
 });
 
+it("maps RPC_TLS_INSECURE into allowInsecureTls", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "blaketime-env-tls-"));
+  try {
+    const envPath = join(directory, ".env");
+    const configPath = join(directory, "blaketime.local.json");
+    const passwordPath = join(directory, "secrets", "rpc-password");
+    await writeFile(
+      envPath,
+      "RPC_HOST=https://example.local:57747\nRPC_USER=alice\nRPC_PASS=s3cret\nRPC_TLS_INSECURE=1\n",
+      { mode: 0o600 },
+    );
+    await syncEnvConfig({ envPath, configPath, passwordPath });
+    const config = JSON.parse(await readFile(configPath, "utf8"));
+    expect(config.node.allowInsecureTls).toBe(true);
+    expect(config.node.allowInsecureRpc).toBe(false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 it("rejects an invalid RPC_HOST without echoing it", async () => {
   const directory = await mkdtemp(join(tmpdir(), "blaketime-env-badhost-"));
   try {
