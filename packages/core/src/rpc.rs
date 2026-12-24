@@ -160,9 +160,6 @@ mod net_tests {
     #[test]
     fn returns_the_requested_port_for_numeric_hosts() {
         let addr = prefer_ipv4("127.0.0.1", 18443).unwrap();
-        assert_eq!(
-            addr,
-            SocketAddr::new(IpAddr::from([127, 0, 0, 1]), 18443)
-        );
+        assert_eq!(addr, SocketAddr::new(IpAddr::from([127, 0, 0, 1]), 18443));
     }
 }
