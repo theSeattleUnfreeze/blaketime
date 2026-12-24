@@ -5,11 +5,8 @@ import { NodeSettings } from "./components/NodeSettings";
 import { StatusBanner } from "./components/StatusBanner";
 import { UpdateControls, UpdatePrompt } from "./components/UpdateControls";
 import { client } from "./transport";
-import {
-  applyFreshness,
-  receivedStaleAfterMs,
-  useDashboard,
-} from "./use-dashboard";
+import { headerConnectionState } from "./connection-state";
+import { applyFreshness, useDashboard } from "./use-dashboard";
 import { useDisplay } from "./use-display";
 import { useUpdates } from "./use-updates";
 import { clockParts, timestamp } from "./format";
@@ -23,10 +20,7 @@ export function App() {
   const clock = clockParts(now, preferences);
   const live = applyFreshness(snapshot, now, receivedAt);
   const network = live?.network;
-  const state =
-    error && (receivedAt == null || now - receivedAt >= receivedStaleAfterMs)
-      ? "disconnected"
-      : (live?.state ?? "connecting");
+  const state = headerConnectionState(live, error, receivedAt, now);
   return (
     <div className="app-shell">
       <header className="app-header">
