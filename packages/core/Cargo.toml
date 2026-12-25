@@ -17,3 +17,8 @@ rust_decimal.workspace = true
 [dev-dependencies]
 tempfile.workspace = true
 axum.workspace = true
+rcgen = "=0.14.5"
+rustls = { version = "=0.23.44", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
+tokio-rustls = "=0.26.5"
+hyper = "=1.11.1"
+hyper-util = { version = "=0.1.20", features = ["tokio"] }

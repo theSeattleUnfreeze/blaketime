@@ -4,6 +4,7 @@ import type { DashboardClient } from "./transport/client";
 import { appVersion } from "./build-info";
 import { withDeadline } from "./deadline";
 
+/** Browser-only freshness: longer than core `SNAPSHOT_STALE_AFTER_SECS` so brief poll gaps do not flash stale while the tab still holds the last good API payload. */
 export const receivedStaleAfterMs = 45_000;
 
 export function applyFreshness(

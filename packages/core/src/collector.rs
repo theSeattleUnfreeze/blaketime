@@ -5,6 +5,9 @@ use std::{
 };
 use tokio::sync::{Mutex, Notify, RwLock, watch};
 
+/// Age-out for `/api/dashboard`: no successful poll refresh within this window.
+pub const SNAPSHOT_STALE_AFTER_SECS: u64 = 30;
+
 pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -92,7 +95,7 @@ impl NodeService {
         let mut data = self.snapshot.read().await.clone();
         if data
             .updated_at
-            .is_some_and(|t| now().saturating_sub(t) >= 30)
+            .is_some_and(|t| now().saturating_sub(t) >= SNAPSHOT_STALE_AFTER_SECS)
         {
             data.state = ConnectionState::Stale;
         }
