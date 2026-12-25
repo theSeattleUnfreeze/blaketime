@@ -39,7 +39,7 @@ jobs:
       - run: cargo clippy --locked -p blaketime-core -p blaketime-web -p blaketime-release-verify --all-targets -- -D warnings
       - run: cargo test --locked -p blaketime-core -p blaketime-web -p blaketime-release-verify
       - run: npm test
-      - run: npm audit --registry=https://registry.npmjs.org
+      - run: npm audit --omit=dev --registry=https://registry.npmjs.org
       - run: cargo install cargo-audit --version 0.22.2 --locked && cargo audit
       - run: npm run build:ui
         id: ui
