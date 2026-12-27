@@ -15,6 +15,8 @@ pub struct NodeConfig {
     pub auth: Auth,
     #[serde(default)]
     pub allow_insecure_rpc: bool,
+    #[serde(default)]
+    pub allow_insecure_tls: bool,
     pub activation_height: Option<u32>,
 }
 
@@ -177,6 +179,22 @@ mod tests {
         let mut c = config("https://node.example.com");
         c.node.network = "regtest".into();
         assert!(c.validate().is_err());
+    }
+    #[test]
+    fn loads_allow_insecure_tls_flag() {
+        let config: Config = serde_json::from_value(serde_json::json!({
+            "schemaVersion": 1,
+            "node": {
+                "url": "https://node.example.com/",
+                "network": "main",
+                "label": "test",
+                "auth": {"type": "cookie", "file": "cookie"},
+                "allowInsecureTls": true
+            }
+        }))
+        .unwrap();
+        assert!(config.node.allow_insecure_tls);
+        assert!(config.validate().is_ok());
     }
     #[test]
     fn resolves_secret_paths_relative_to_config() {

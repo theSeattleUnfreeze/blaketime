@@ -43,7 +43,13 @@ async fn handler(State(fake): State<Fake>, Json(request): Json<Value>) -> Json<V
                 16,
             )
             .unwrap();
-            json!({"hash":hash(height),"height":height,"time":1700000000_i64+i64::from(height)*600,"header_version":if height>=150308 {2} else {0},"difficulty":1234.0,"previousblockhash":hash(height-1)})
+            let mut header = json!({"hash":hash(height),"height":height,"time":1700000000_i64+i64::from(height)*600,"header_version":if height>=150308 {2} else {0},"previousblockhash":hash(height-1)});
+            if height >= 150308 {
+                header["difficulty_blake2b"] = json!(1234.0);
+            } else {
+                header["difficulty"] = json!(1234.0);
+            }
+            header
         }
         "getblockstats" => {
             json!({"blockhash":hash(tip),"height":tip,"subsidy":5000000000_u64,"totalfee":12345,"txs":40})

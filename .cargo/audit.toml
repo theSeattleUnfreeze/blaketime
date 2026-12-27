@@ -1,0 +1,12 @@
+[advisories]
+ignore = [
+  # Transitive via tauri-plugin-updater 2.11 (desktop in-app update extraction only).
+  # Plugin pins zip ^4; zip 9 fixes need an upstream plugin release. Web verify gates
+  # do not exercise ZipArchive::extract; desktop updates remain user-confirmed/signed.
+  "RUSTSEC-2026-0367",
+  "RUSTSEC-2026-0368",
+  "RUSTSEC-2026-0369",
+  "RUSTSEC-2026-0429",
+  "RUSTSEC-2026-0545",
+  "RUSTSEC-2026-0548",
+]
